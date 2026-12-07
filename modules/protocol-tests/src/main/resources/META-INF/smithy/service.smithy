@@ -63,6 +63,7 @@ service NdjsonRestJsonCompliance {
         PutBlob
         GetBlob
         EchoCsv
+        EchoLabelledBlob
         Subscribe
         Publish
         EchoRecords
