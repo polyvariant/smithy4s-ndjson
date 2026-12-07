@@ -92,7 +92,10 @@ edges — so an operation reads a body exactly the way a peer writes one:
 | `@streaming union` `@serverSentEvents` | server-sent events decoded in | server-sent events encoded out (`text/event-stream`)              |
 
 A blob's `@mediaType` only labels the bytes — a `@streaming` blob with `@mediaType("text/csv")` goes
-out as `text/csv` — it never changes how they are framed.
+out as `text/csv` — it never changes how they are framed. An `@httpHeader("Content-Type")` member
+that is set labels a blob instead, as under `simpleRestJson`, so one operation can answer, say, CSV or
+a spreadsheet depending on `Accept`. NDJSON and server-sent events always go out under their own
+media type.
 
 Smithy restricts `@streaming` to `:is(blob, union)`, so a union is framed as NDJSON unless it opts
 into [server-sent events](#server-sent-events). The example above uses one of each; an operation is

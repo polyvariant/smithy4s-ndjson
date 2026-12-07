@@ -1,8 +1,9 @@
 $version: "2"
 
-// `@streaming blob`: the body is the bytes verbatim, labelled with the blob's
-// `@mediaType` if it has one and `application/octet-stream` otherwise. In a
-// case's `params` the blob is written as its text.
+// `@streaming blob`: the body is the bytes verbatim, labelled with a set
+// `@httpHeader("Content-Type")` member, else with the blob's `@mediaType` if it
+// has one and `application/octet-stream` otherwise. In a case's `params` the
+// blob is written as its text.
 namespace org.polyvariant.ndjson.compliance
 
 use org.polyvariant.ndjson#ndjsonRestJson
@@ -168,5 +169,63 @@ apply EchoCsv @httpResponseTests([
                 1,2
                 """
         }
+    }
+])
+
+/// A blob labelled by an `@httpHeader("Content-Type")` member, both ways, as
+/// restJson1's `TestPayloadBlob`: a set member is the content type, and the
+/// blob's own media type is the fallback.
+@http(method: "POST", uri: "/labelled-blob", code: 200)
+operation EchoLabelledBlob {
+    input := {
+        @httpHeader("Content-Type")
+        contentType: String
+
+        @httpPayload
+        @required
+        content: Bytes
+    }
+
+    output := {
+        @httpHeader("Content-Type")
+        contentType: String
+
+        @httpPayload
+        @required
+        content: Bytes
+    }
+}
+
+apply EchoLabelledBlob @httpRequestTests([
+    {
+        id: "NdjsonRestJsonEchoLabelledBlobRequest"
+        documentation: "The request's content type is the Content-Type member."
+        protocol: ndjsonRestJson
+        method: "POST"
+        uri: "/labelled-blob"
+        headers: { "Content-Type": "image/jpg" }
+        body: "1234"
+        params: { contentType: "image/jpg", content: "1234" }
+    }
+])
+
+apply EchoLabelledBlob @httpResponseTests([
+    {
+        id: "NdjsonRestJsonEchoLabelledBlobResponse"
+        documentation: "A set Content-Type member labels the blob, instead of application/octet-stream."
+        protocol: ndjsonRestJson
+        code: 200
+        headers: { "Content-Type": "image/jpg" }
+        body: "1234"
+        params: { contentType: "image/jpg", content: "1234" }
+    }
+    {
+        id: "NdjsonRestJsonEchoLabelledBlobUnsetResponse"
+        documentation: "Without the Content-Type member, the blob is application/octet-stream."
+        protocol: ndjsonRestJson
+        code: 200
+        headers: { "Content-Type": "application/octet-stream" }
+        body: "1234"
+        params: { content: "1234" }
     }
 ])

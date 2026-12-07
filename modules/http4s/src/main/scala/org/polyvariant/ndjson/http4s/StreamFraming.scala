@@ -28,7 +28,7 @@ import smithy4s.schema.Schema
   * as it does out:
   *
   *   - a `@streaming blob` is the body verbatim, labelled with its `@mediaType` if it has one and
-  *     `application/octet-stream` otherwise;
+  *     `application/octet-stream` otherwise — unless an output sets its `Content-Type` member;
   *   - a `@streaming union` is one JSON value per line, `application/x-ndjson`;
   *   - a `@streaming union` marked `@serverSentEvents` is one event per value, `text/event-stream`.
   *
@@ -52,7 +52,8 @@ private object StreamFraming {
     *
     * Both directions are needed — `wrap` to hand a request body to the impl, `unwrap` to write an
     * impl's stream back out as a response body. `contentType` only labels those bytes, it never
-    * changes how they are framed.
+    * changes how they are framed, and an output's `Content-Type` member that is set labels them
+    * instead.
     */
   final case class Raw[A](wrap: Byte => A, unwrap: A => Byte, contentType: MediaType)
     extends StreamFraming[A]

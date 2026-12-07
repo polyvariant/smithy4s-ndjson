@@ -25,7 +25,6 @@ import org.http4s.Header
 import org.http4s.Headers
 import org.http4s.HttpApp
 import org.http4s.HttpRoutes
-import org.http4s.MediaType
 import org.http4s.Request
 import org.http4s.Response
 import org.http4s.Status
@@ -317,11 +316,12 @@ object NdjsonRestJsonBuilder {
     * The non-streaming case is smithy4s's own encoder, so `@httpResponseCode` and `@httpHeader`
     * bindings on the output are honoured. The streaming case cannot use it — that encoder wants a
     * whole body up front — so the envelope's metadata is encoded separately and the body is framed
-    * per the streamed member's shape: raw bytes for a `@streaming blob` (labelled with its
-    * `@mediaType` if it has one), NDJSON for a `@streaming` union, or server-sent events for one
-    * marked `@serverSentEvents`. The status is fixed by `@http(code:)` and committed before the
-    * first element is pulled, which is what lets a client render progress, and why a later failure
-    * has to travel as an element rather than a status.
+    * per the streamed member's shape: raw bytes for a `@streaming blob` (labelled with the output's
+    * `Content-Type` member if it is set, else with its `@mediaType` if it has one), NDJSON for a
+    * `@streaming` union, or server-sent events for one marked `@serverSentEvents`. The status is
+    * fixed by `@http(code:)` and committed before the first element is pulled, which is what lets a
+    * client render progress, and why a later failure has to travel as an element rather than a
+    * status.
     */
   private def encodeOutput[Op[_, _, _, _, _], F[_]: Concurrent, I, E, O, SI, SO](
     endpoint: Endpoint[Op, I, E, O, SI, SO],
@@ -352,24 +352,34 @@ object NdjsonRestJsonBuilder {
 
             Response[F](
               status = metadata.statusCode.flatMap(Status.fromInt(_).toOption).getOrElse(status),
-              headers = streamedHeaders(metadata, framing.mediaType),
+              headers = streamedHeaders(metadata, framing),
               body = encodeBody(stream),
             ).pure[F]
           }
       }
 
   /** The response headers for a streamed output: whatever the envelope's `@httpHeader` members
-    * bind, plus the content type the framing implies — for a `@streaming blob`, its `@mediaType`.
+    * bind, plus the content type.
     *
-    * The content type is `put` last so it wins: it is the streamed shape's to decide, not the
-    * envelope's.
+    * A `@streaming blob` is bytes this protocol knows nothing about, so an
+    * `@httpHeader("Content-Type")` member that is set labels them, as it does under smithy4s's own
+    * encoders (and as restJson1's `RestJsonTestPayloadBlob` expects); the blob's `@mediaType`, else
+    * `application/octet-stream`, is the label otherwise. NDJSON and server-sent events are this
+    * protocol's own framings, so their media type is `put` last and wins over anything the envelope
+    * binds.
     */
-  private def streamedHeaders(metadata: Metadata, mediaType: MediaType): Headers =
-    Headers(
+  private def streamedHeaders(metadata: Metadata, framing: StreamFraming[?]): Headers = {
+    val bound = Headers(
       metadata
         .headers
         .toList
         .flatMap((name, values) => values.map(value => Header.Raw(CIString(name.toString), value)))
-    ).put(`Content-Type`(mediaType))
+    )
+
+    framing match {
+      case _: StreamFraming.Raw[?] if bound.get(Header[`Content-Type`].name).isDefined => bound
+      case _ => bound.put(`Content-Type`(framing.mediaType))
+    }
+  }
 
 }
