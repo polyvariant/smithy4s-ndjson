@@ -41,7 +41,7 @@ val smithyVersion = "1.75.1"
 val alloyVersion = "0.3.42"
 val http4sVersion = "0.23.39"
 val fs2Version = "3.16.0"
-val weaverVersion = "0.13.1"
+val weaverVersion = "0.13.2"
 val smithyTransformationsVersion = "1.2.1"
 
 val commonSettings = Seq(
