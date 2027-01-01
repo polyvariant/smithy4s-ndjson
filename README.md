@@ -303,8 +303,15 @@ codegen strips them with [smithy-transformations](https://github.com/polyvariant
 
 ## Platform support
 
-JVM only for now. Nothing in the interpreter is JVM-specific, so JS and Native are open — the http4s
-and smithy4s dependencies already cross-build.
+`smithy4s-ndjson-http4s` and `smithy4s-ndjson-core` are published for Scala 3 on the JVM and, from
+0.3.0 on, Scala Native 0.5. In a Native or cross-platform build, use `%%%`:
+
+```scala
+libraryDependencies += "org.polyvariant" %%% "smithy4s-ndjson-http4s" % "0.5.0"
+```
+
+Scala.js isn't supported yet. Nothing in the interpreter rules it out — the http4s and smithy4s
+dependencies already cross-build.
 
 ## License
 
