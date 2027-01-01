@@ -41,6 +41,10 @@ val smithyVersion = "1.75.1"
 val alloyVersion = "0.3.42"
 val http4sVersion = "0.23.39"
 val fs2Version = "3.16.0"
+// Newer than the one smithy4s-json brings: before 2.46.0, jsoniter writes corrupted JSON on Scala
+// Native 0.5.14 (https://github.com/plokhotnyuk/jsoniter-scala/issues/1530). Can be removed once
+// smithy4s depends on 2.46.0 or later.
+val jsoniterVersion = "2.46.0"
 val weaverVersion = "0.13.2"
 val smithyTransformationsVersion = "1.2.1"
 
@@ -232,6 +236,7 @@ lazy val http4s = crossProject(JVMPlatform, NativePlatform)
     libraryDependencies ++= Seq(
       "com.disneystreaming.smithy4s" %%% "smithy4s-core" % smithy4sVersion,
       "com.disneystreaming.smithy4s" %%% "smithy4s-json" % smithy4sVersion,
+      "com.github.plokhotnyuk.jsoniter-scala" %%% "jsoniter-scala-core" % jsoniterVersion,
       "com.disneystreaming.smithy4s" %%% "smithy4s-http4s" % smithy4sVersion,
       "org.http4s" %%% "http4s-core" % http4sVersion,
       "co.fs2" %%% "fs2-core" % fs2Version,
