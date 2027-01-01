@@ -1,5 +1,5 @@
-addSbtPlugin("org.typelevel" % "sbt-typelevel" % "0.8.7")
-addSbtPlugin("org.typelevel" % "sbt-typelevel-mergify" % "0.8.7")
+addSbtPlugin("org.typelevel" % "sbt-typelevel" % "0.8.8")
+addSbtPlugin("org.typelevel" % "sbt-typelevel-mergify" % "0.8.8")
 // Newer than the one sbt-typelevel brings: older JGit reads a git worktree as a bare repository,
 // so the build fails to load from one.
 addSbtPlugin("com.github.sbt" % "sbt-git" % "3.0.0")
